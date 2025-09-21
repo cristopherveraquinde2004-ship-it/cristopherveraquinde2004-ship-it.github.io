@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Equipo LOL Random</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #111;
+            color: #eee;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh
+        }
+
+        h1 {
+            margin-bottom: 20px
+        }
+
+        .btns {
+            display: flex;
+            gap: 15px;
+            margin: 20px 0
+        }
+
+        button {
+            padding: 12px 18px;
+            border: 0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold
+        }
+
+        #randomBtn {
+            background: #2d8f2d;
+            color: #fff
+        }
+
+        #scareBtn {
+            background: #b22222;
+            color: #fff
+        }
+
+        #team {
+            margin-top: 20px;
+            font-size: 18px;
+            text-align: center
+        }
+
+        /* modal de susto */
+        .boom {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #000;
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity .1s;
+            z-index: 9999
+        }
+
+        .boom.show {
+            visibility: visible;
+            opacity: 1
+        }
+
+        .boom video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Generador de Equipo de LoL</h1>
+    <div class="btns">
+        <button id="randomBtn">Randomizar</button>
+        <button id="scareBtn">Mostrar mas</button>
+    </div>
+    <div id="team">Aquí saldrá tu equipo de 5 campeones</div>
+
+    <!-- contenedor del susto -->
+    <div class="boom" id="boom" aria-hidden="true">
+        <video id="scareVideo" preload="auto">
+            <source src="susto.mp4" type="video/mp4">
+            Tu navegador no soporta video.
+        </video>
+    </div>
+
+    <script>
+        const champions = [
+            "Ahri", "Yasuo", "Lux", "Lee Sin", "Jinx", "Thresh", "Zed", "Annie", "Garen", "Teemo",
+            "Ezreal", "Morgana", "Darius", "Katarina", "Miss Fortune", "Ashe", "Riven", "Akali",
+            "Sett", "Warwick", "Nami", "Volibear", "Vayne", "Fiora", "Orianna", "Shaco"
+        ];
+
+        function randomTeam(arr, size) {
+            const copy = [...arr];
+            const team = [];
+            for (let i = 0; i < size; i++) {
+                const idx = Math.floor(Math.random() * copy.length);
+                team.push(copy.splice(idx, 1)[0]);
+            }
+            return team;
+        }
+
+        document.getElementById('randomBtn').addEventListener('click', () => {
+            const team = randomTeam(champions, 5);
+            document.getElementById('team').textContent = "Tu equipo: " + team.join(", ");
+        });
+
+        const boom = document.getElementById('boom');
+        const scareVideo = document.getElementById('scareVideo');
+
+        document.getElementById('scareBtn').addEventListener('click', () => {
+            boom.classList.add('show');
+            boom.setAttribute('aria-hidden', 'false');
+            scareVideo.currentTime = 0;
+            scareVideo.play();
+            // cerrar al click o al terminar
+            const close = () => {
+                boom.classList.remove('show');
+                boom.setAttribute('aria-hidden', 'true');
+                scareVideo.pause();
+            };
+            boom.addEventListener('click', close, { once: true });
+            scareVideo.addEventListener('ended', close, { once: true });
+        });
+    </script>
+</body>
+
+</html>
